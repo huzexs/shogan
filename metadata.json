@@ -1,0 +1,6 @@
+{
+  "name": "Shogun Restaurant",
+  "description": "Japanese and Asian-fusion dining at 55 Lake Chad Crescent, Maitama, Abuja. Explore the interactive menu, reserve a table, order online, and join the live waitlist queue.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

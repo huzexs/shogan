@@ -1,0 +1,330 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Global Hardened Primitives ----
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && uid is string && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'abubakarkhuzaifa001@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // ---- Entity Validation Blueprints (No existing()/diff() inside helpers) ----
+    function isValidReservation(data) {
+      return data.keys().hasAll([
+        'userId', 'confirmationCode', 'guestName', 'guestEmail', 'guestPhone',
+        'date', 'timeSlot', 'partySize', 'seatingZone', 'occasion', 'dietaryNotes',
+        'status', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'userId', 'confirmationCode', 'guestName', 'guestEmail', 'guestPhone',
+        'date', 'timeSlot', 'partySize', 'seatingZone', 'occasion', 'dietaryNotes',
+        'status', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.userId)
+      && isValidString(data.confirmationCode, 10, 16)
+      && data.confirmationCode.matches('^SHG-[A-Z0-9]{6}$')
+      && isValidString(data.guestName, 2, 80)
+      && isValidString(data.guestEmail, 5, 120)
+      && data.guestEmail.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+      && isValidString(data.guestPhone, 6, 30)
+      && isValidString(data.date, 10, 10)
+      && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+      && isValidString(data.timeSlot, 5, 5)
+      && data.timeSlot.matches('^\\d{2}:\\d{2}$')
+      && data.partySize is int && data.partySize >= 1 && data.partySize <= 12
+      && data.seatingZone in ['main', 'omakase', 'lounge', 'terrace']
+      && isValidString(data.occasion, 0, 40)
+      && isValidString(data.dietaryNotes, 0, 300)
+      && data.status in ['confirmed', 'seated', 'completed', 'cancelled']
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+        'userId', 'orderCode', 'orderType', 'customerName', 'customerPhone',
+        'deliveryAddress', 'scheduledTime', 'notes', 'itemsSummary', 'itemCount',
+        'subtotal', 'serviceFee', 'total', 'status', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'userId', 'orderCode', 'orderType', 'customerName', 'customerPhone',
+        'deliveryAddress', 'scheduledTime', 'notes', 'itemsSummary', 'itemCount',
+        'subtotal', 'serviceFee', 'total', 'status', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.userId)
+      && isValidString(data.orderCode, 10, 16)
+      && data.orderCode.matches('^ORD-[A-Z0-9]{6}$')
+      && data.orderType in ['pickup', 'dine-in', 'delivery']
+      && isValidString(data.customerName, 2, 80)
+      && isValidString(data.customerPhone, 6, 30)
+      && isValidString(data.deliveryAddress, 0, 200)
+      && isValidString(data.scheduledTime, 2, 30)
+      && isValidString(data.notes, 0, 300)
+      && isValidString(data.itemsSummary, 1, 800)
+      && data.itemCount is int && data.itemCount >= 1 && data.itemCount <= 50
+      && data.subtotal is number && data.subtotal >= 0 && data.subtotal <= 50000000
+      && data.serviceFee is number && data.serviceFee >= 0 && data.serviceFee <= 10000000
+      && data.total is number && data.total >= 0 && data.total <= 60000000
+      && data.status in ['received', 'preparing', 'ready', 'completed', 'cancelled']
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidOrderLineItem(data, orderId) {
+      return data.keys().hasAll([
+        'orderId', 'menuItemId', 'name', 'unitPrice', 'quantity', 'specialInstructions'
+      ])
+      && data.keys().hasOnly([
+        'orderId', 'menuItemId', 'name', 'unitPrice', 'quantity', 'specialInstructions'
+      ])
+      && data.orderId == orderId
+      && isValidId(data.menuItemId)
+      && isValidString(data.name, 1, 100)
+      && data.unitPrice is number && data.unitPrice >= 0 && data.unitPrice <= 5000000
+      && data.quantity is int && data.quantity >= 1 && data.quantity <= 25
+      && isValidString(data.specialInstructions, 0, 200);
+    }
+
+    function isValidQueuePublic(data) {
+      return data.keys().hasAll([
+        'userId', 'ticketCode', 'displayName', 'partySize', 'seatingZone',
+        'estimatedWaitMinutes', 'status', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'userId', 'ticketCode', 'displayName', 'partySize', 'seatingZone',
+        'estimatedWaitMinutes', 'status', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.userId)
+      && isValidString(data.ticketCode, 5, 12)
+      && data.ticketCode.matches('^Q-[0-9]{3,4}$')
+      && isValidString(data.displayName, 2, 32)
+      && data.partySize is int && data.partySize >= 1 && data.partySize <= 12
+      && data.seatingZone in ['main', 'omakase', 'lounge', 'terrace']
+      && data.estimatedWaitMinutes is int && data.estimatedWaitMinutes >= 0 && data.estimatedWaitMinutes <= 240
+      && data.status in ['waiting', 'notified', 'seated', 'cancelled']
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidQueuePrivate(data) {
+      return data.keys().hasAll(['userId', 'guestName', 'guestPhone', 'notes', 'createdAt'])
+      && data.keys().hasOnly(['userId', 'guestName', 'guestPhone', 'notes', 'createdAt'])
+      && isValidId(data.userId)
+      && isValidString(data.guestName, 2, 80)
+      && isValidString(data.guestPhone, 6, 30)
+      && isValidString(data.notes, 0, 200)
+      && data.createdAt is timestamp;
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll([
+        'userId', 'authorName', 'rating', 'dishTried', 'visitType', 'comment', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'userId', 'authorName', 'rating', 'dishTried', 'visitType', 'comment', 'createdAt'
+      ])
+      && isValidId(data.userId)
+      && isValidString(data.authorName, 2, 60)
+      && data.rating is int && data.rating >= 1 && data.rating <= 5
+      && isValidString(data.dishTried, 0, 80)
+      && data.visitType in ['Dinner', 'Lunch', 'Drinks & Lounge', 'Takeaway', 'Private Event']
+      && isValidString(data.comment, 10, 600)
+      && data.createdAt is timestamp;
+    }
+
+    // ---- Admins (Read-only lookup; managed out-of-band) ----
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list, write: if false;
+    }
+
+    // ---- Reservations (PII isolated to owner & admin) ----
+    match /reservations/{reservationId} {
+      allow get: if isSignedIn() && isValidId(reservationId) && (
+        isOwner(existing().userId) || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().userId == request.auth.uid || isAdmin()
+      );
+      allow create: if isVerifiedUser()
+        && isValidId(reservationId)
+        && isValidReservation(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'confirmed'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(reservationId)
+        && isValidReservation(incoming())
+        && incoming().userId == existing().userId
+        && incoming().confirmationCode == existing().confirmationCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() || (
+            isOwner(existing().userId)
+            && existing().status == 'confirmed'
+            && (
+              (incoming().status == 'cancelled' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+              (incoming().status == 'confirmed' && incoming().diff(existing()).affectedKeys().hasOnly(['date', 'timeSlot', 'partySize', 'seatingZone', 'occasion', 'dietaryNotes', 'updatedAt']))
+            )
+          )
+        );
+      allow delete: if isAdmin() && isValidId(reservationId);
+    }
+
+    // ---- Orders (PII isolated to owner & admin) ----
+    match /orders/{orderId} {
+      allow get: if isSignedIn() && isValidId(orderId) && (
+        isOwner(existing().userId) || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().userId == request.auth.uid || isAdmin()
+      );
+      allow create: if isVerifiedUser()
+        && isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'received'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().userId == existing().userId
+        && incoming().orderCode == existing().orderCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() || (
+            isOwner(existing().userId)
+            && existing().status == 'received'
+            && incoming().status == 'cancelled'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(orderId);
+
+      // Master Gate for line items subcollection
+      match /items/{itemId} {
+        allow get: if isSignedIn() && isValidId(orderId) && isValidId(itemId) && (
+          get(/databases/$(database)/documents/orders/$(orderId)).data.userId == request.auth.uid || isAdmin()
+        );
+        allow list: if isSignedIn() && isValidId(orderId) && (
+          get(/databases/$(database)/documents/orders/$(orderId)).data.userId == request.auth.uid || isAdmin()
+        );
+        allow create: if isVerifiedUser()
+          && isValidId(orderId)
+          && isValidId(itemId)
+          && isValidOrderLineItem(incoming(), orderId)
+          && existsAfter(/databases/$(database)/documents/orders/$(orderId))
+          && getAfter(/databases/$(database)/documents/orders/$(orderId)).data.userId == request.auth.uid;
+        allow update: if false;
+        allow delete: if isAdmin() && isValidId(orderId) && isValidId(itemId);
+      }
+    }
+
+    // ---- Live Waitlist Queue (Split Collection: non-PII public board) ----
+    match /queuePublic/{ticketId} {
+      allow get: if isValidId(ticketId) && existing().status in ['waiting', 'notified', 'seated', 'cancelled'];
+      allow list: if existing().status in ['waiting', 'notified'];
+      allow create: if isVerifiedUser()
+        && isValidId(ticketId)
+        && isValidQueuePublic(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'waiting'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/queuePrivate/$(ticketId));
+      allow update: if isVerifiedUser()
+        && isValidId(ticketId)
+        && isValidQueuePublic(incoming())
+        && incoming().userId == existing().userId
+        && incoming().ticketCode == existing().ticketCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() || (
+            isOwner(existing().userId)
+            && existing().status in ['waiting', 'notified']
+            && incoming().status == 'cancelled'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(ticketId);
+    }
+
+    // ---- Live Waitlist Queue (PII-isolated private contact details) ----
+    match /queuePrivate/{ticketId} {
+      allow get: if isSignedIn() && isValidId(ticketId) && (
+        isOwner(existing().userId) || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().userId == request.auth.uid || isAdmin()
+      );
+      allow create: if isVerifiedUser()
+        && isValidId(ticketId)
+        && isValidQueuePrivate(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/queuePublic/$(ticketId));
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(ticketId);
+    }
+
+    // ---- Customer Reviews (Public read, verified author write) ----
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId) && existing().rating >= 1 && existing().rating <= 5;
+      allow list: if existing().rating >= 1 && existing().rating <= 5;
+      allow create: if isVerifiedUser()
+        && isValidId(reviewId)
+        && isValidReview(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(reviewId)
+        && isValidReview(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && isOwner(existing().userId)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['rating', 'dishTried', 'visitType', 'comment']);
+      allow delete: if isSignedIn() && isValidId(reviewId) && (
+        isOwner(existing().userId) || isAdmin()
+      );
+    }
+  }
+}

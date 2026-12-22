@@ -1,0 +1,478 @@
+import {
+  HourScheduleRow,
+  MenuItem,
+  QueueEntry,
+  ReviewRecord,
+  SeatingZoneInfo,
+} from '../types';
+
+export const RESTAURANT_INFO = {
+  name: 'Shogan Restaurant',
+  shortName: 'Shogan',
+  addressLine: '55 Lake Chad Crescent, Maitama',
+  cityCountry: 'Abuja 904101, FCT, Nigeria',
+  phone: '+234 807 988 8886',
+  phoneHref: 'tel:+2348079888886',
+  whatsappDigits: '2348079888886',
+  instagram: '@shogan_ng',
+  instagramUrl: 'https://www.instagram.com/shogan_ng/',
+  googleMapsUrl:
+    'https://www.google.com/maps/search/?api=1&query=Shogan+Restaurant+55+Lake+Chad+Crescent+Maitama+Abuja+Nigeria',
+  ratingAverage: 4.5,
+  reviewCountBase: 341,
+  currency: 'NGN',
+  dressCode: 'Smart Casual & Evening · Walk-ins and reservations welcome daily',
+  parkingNote: 'On-site guest parking at 55 Lake Chad Crescent, Maitama',
+  landmarks: [
+    '~1.9 km from Transcorp Hilton Abuja',
+    '~2.5 km from Millennium Park, Maitama',
+    '35–45 min from Nnamdi Azikiwe International Airport (ABV)',
+  ],
+};
+
+export const HERO_IMAGE = '/src/assets/images/hero_shogun_interior_1797958076935.jpg';
+
+export const OPERATING_HOURS: HourScheduleRow[] = [
+  {
+    dayRange: 'Monday – Thursday',
+    dayIndices: [1, 2, 3, 4],
+    lunch: '11:00 AM – 5:00 PM',
+    dinner: '5:00 PM – 11:00 PM',
+    note: 'Continuous all-day dining service',
+  },
+  {
+    dayRange: 'Friday – Saturday',
+    dayIndices: [5, 6],
+    lunch: '11:00 AM – 5:00 PM',
+    dinner: '5:00 PM – 12:00 AM',
+    note: 'Extended weekend dining & lounge service',
+  },
+  {
+    dayRange: 'Sunday',
+    dayIndices: [0],
+    lunch: '11:00 AM – 5:00 PM',
+    dinner: '5:00 PM – 11:00 PM',
+    note: 'Continuous all-day dining service',
+  },
+];
+
+export const SEATING_ZONES: SeatingZoneInfo[] = [
+  {
+    id: 'main',
+    name: 'Main Dining Room',
+    capacityLabel: '2 – 10 Guests',
+    description:
+      'Dark smoked-oak booths beneath warm amber pendants, tailored for intimate dinners and celebratory group tables in Maitama.',
+    leadTimeNote: '15–20 min typical walk-in turn',
+    dressCode: 'Smart casual',
+    defaultWaitBase: 14,
+  },
+  {
+    id: 'omakase',
+    name: 'Sushi & Omakase Counter',
+    capacityLabel: '1 – 4 Guests',
+    description:
+      'Front-row timber counter beside our sushi chefs with fresh sashimi pours, rolled maki, and live knife-work.',
+    leadTimeNote: 'Limited to 10 seats per seating',
+    dressCode: 'Smart evening',
+    defaultWaitBase: 22,
+  },
+  {
+    id: 'lounge',
+    name: 'Cocktail Lounge',
+    capacityLabel: '2 – 6 Guests',
+    description:
+      'Plush low-lit banquettes curated for Mango Daiquiris, Passion Fruit Mojitos, warm sake carafes, and small plates.',
+    leadTimeNote: 'Walk-ins welcome throughout evening',
+    dressCode: 'Smart casual',
+    defaultWaitBase: 10,
+  },
+  {
+    id: 'terrace',
+    name: 'Outdoor Terrace',
+    capacityLabel: '4 – 12 Guests',
+    description:
+      'Cozy open-air garden seating off Lake Chad Crescent framed by warm lanterns and Maitama evening greenery.',
+    leadTimeNote: 'Recommended advance booking on weekends',
+    dressCode: 'Smart casual',
+    defaultWaitBase: 25,
+  },
+];
+
+export const MENU_ITEMS: MenuItem[] = [
+  // Sushi & Sashimi
+  {
+    id: 'shogun-omakase-platter',
+    name: 'Shogan Chef Omakase Board',
+    japaneseName: 'おまかせ盛り',
+    category: 'Sushi & Sashimi',
+    description:
+      'Eighteen-piece volcanic slate showcase pairing translucent salmon and yellowtail sashimi, flame-seared nigiri, and signature dynamite maki.',
+    price: 48500,
+    image: '/src/assets/images/dish_omakase_platter_1797958077553.jpg',
+    dietary: ['Signature'],
+    allergens: ['Fish', 'Crustaceans', 'Soy', 'Gluten', 'Sesame'],
+    spiceLevel: 1,
+    servingNote: 'Ideal for 2 guests · Served with fresh wasabi & aged soy',
+    pairing: 'Chilled Junmai Daiginjo Sake',
+  },
+  {
+    id: 'dynamite-roll',
+    name: 'Dynamite Roll',
+    japaneseName: 'ダイナマイト',
+    category: 'Sushi & Sashimi',
+    description:
+      'Crispy shrimp tempura, avocado, and cucumber wrapped in toasted sesame rice, crowned with spicy mayo glaze, tempura crunch, and tobiko.',
+    price: 24100,
+    image: '/src/assets/images/dish_dynamite_roll_1797968101399.jpg',
+    dietary: ['Signature', 'Spicy'],
+    allergens: ['Crustaceans', 'Fish Roe', 'Gluten', 'Soy', 'Egg'],
+    spiceLevel: 2,
+    servingNote: '8 pieces',
+    pairing: 'Mango Daiquiri',
+  },
+  {
+    id: 'yellowtail-sashimi',
+    name: 'Yellowtail Sashimi',
+    japaneseName: 'ハマチ刺身',
+    category: 'Sushi & Sashimi',
+    description:
+      'Fresh hamachi sliced to order over chilled slate with yuzu-soy dressing, subtle chili whisper, and crisp micro-shiso.',
+    price: 26800,
+    image: '/src/assets/images/dish_yellowtail_sashimi_1797968102508.jpg',
+    dietary: ['Signature', 'Shellfish-Free'],
+    allergens: ['Fish', 'Soy'],
+    spiceLevel: 1,
+    servingNote: '6 thick-cut pieces',
+    pairing: 'Cold Filtered Sake',
+  },
+  {
+    id: 'crunchy-california-maki',
+    name: 'Crunchy California Maki',
+    japaneseName: 'カリフォルニア巻',
+    category: 'Sushi & Sashimi',
+    description:
+      'Snow crab salad, ripe avocado, and crisp cucumber finished in golden panko flakes with sweet unagi tare.',
+    price: 19500,
+    image: '/src/assets/images/dish_california_maki_1797968101964.jpg',
+    dietary: [],
+    allergens: ['Crustaceans', 'Gluten', 'Soy', 'Sesame'],
+    spiceLevel: 0,
+    servingNote: '8 pieces',
+    pairing: 'Passion Fruit Mojito',
+  },
+  {
+    id: 'shrimp-tempura-roll',
+    name: 'Shrimp Tempura Roll',
+    japaneseName: '海老天巻',
+    category: 'Sushi & Sashimi',
+    description:
+      'Lightly battered tiger prawn tempura folded with asparagus tips and drizzled with roasted garlic-sesame aioli.',
+    price: 21500,
+    image: '/src/assets/images/dish_shrimp_tempura_1797968103494.jpg',
+    dietary: [],
+    allergens: ['Crustaceans', 'Gluten', 'Soy', 'Egg'],
+    spiceLevel: 0,
+    servingNote: '8 pieces',
+    pairing: 'Crisp Dry Riesling',
+  },
+  {
+    id: 'garden-avocado-maki',
+    name: 'Charred Asparagus & Avocado Maki',
+    japaneseName: '野菜巻',
+    category: 'Sushi & Sashimi',
+    description:
+      'Flame-kissed asparagus, creamy avocado, pickled daikon, and shiso wrapped in seasoned nori with white truffle ponzu.',
+    price: 15300,
+    image: '/src/assets/images/dish_avocado_maki_1797968102467.jpg',
+    dietary: ['Vegetarian', 'Shellfish-Free'],
+    allergens: ['Soy', 'Sesame'],
+    spiceLevel: 0,
+    servingNote: '8 pieces · Vegan friendly',
+    pairing: 'Iced Matcha Green Tea',
+  },
+
+  // Hot Plates
+  {
+    id: 'duck-spring-rolls',
+    name: 'Crispy Duck Spring Rolls',
+    japaneseName: '鴨春巻き',
+    category: 'Hot Plates',
+    description:
+      'Shredded five-spice roast duck, shiitake, and crisp julienned leeks rolled golden and paired with glossy plum-hoisin reduction.',
+    price: 17400,
+    image: '/src/assets/images/dish_duck_spring_rolls_1797958077030.jpg',
+    dietary: ['Signature', 'Shellfish-Free'],
+    allergens: ['Gluten', 'Soy', 'Sesame'],
+    spiceLevel: 0,
+    servingNote: '4 halved pieces · House favorite',
+    pairing: 'Warm Honjozo Sake',
+  },
+  {
+    id: 'softshell-crab',
+    name: 'Dynamite Shrimps & Crispy Crab',
+    japaneseName: 'ダイナマイト海老',
+    category: 'Hot Plates',
+    description:
+      'Whole crispy-battered softshell crab and golden dynamite shrimps tossed in velvety chili-yuzu glaze over charred lime and micro-herbs.',
+    price: 24100,
+    image: '/src/assets/images/dish_softshell_crab_1797958078412.jpg',
+    dietary: ['Signature', 'Spicy'],
+    allergens: ['Crustaceans', 'Gluten', 'Egg', 'Soy'],
+    spiceLevel: 1,
+    servingNote: 'Chef platter · Served with ginger-chili dip',
+    pairing: 'Mango Daiquiri',
+  },
+  {
+    id: 'sweet-sour-shrimp',
+    name: 'Kung Pao & Sweet-Sour Shrimps',
+    japaneseName: '海老甘酢',
+    category: 'Hot Plates',
+    description:
+      'Wok-seared jumbo prawns tossed with roasted peanuts, bell pepper ribbons, caramelized pineapple, and glossy rice-vinegar glaze.',
+    price: 26000,
+    image: '/src/assets/images/dish_kungpao_shrimps_1797968103902.jpg',
+    dietary: ['Spicy'],
+    allergens: ['Crustaceans', 'Peanuts', 'Soy', 'Gluten'],
+    spiceLevel: 1,
+    servingNote: 'Served with steamed jasmine rice (+₦7,600)',
+    pairing: 'Passion Fruit Mojito',
+  },
+  {
+    id: 'thai-wok-noodles',
+    name: 'Mongolian Beef & Wok Noodles',
+    japaneseName: '焼きそば',
+    category: 'Hot Plates',
+    description:
+      'High-flame wok noodles paired with tender caramelized beef strips, spring onions, crushed toasted peanuts, and savory garlic-soy glaze.',
+    price: 21100,
+    image: '/src/assets/images/dish_mongolian_beef_1797968105258.jpg',
+    dietary: ['Spicy', 'Shellfish-Free'],
+    allergens: ['Peanuts', 'Soy', 'Gluten'],
+    spiceLevel: 2,
+    servingNote: 'Available with Beef Fried Rice (₦10,900) or Shrimp Fried Rice (₦12,100)',
+    pairing: 'Smoked Yuzu & Ginger Spritz',
+  },
+
+  // Robatayaki & Grill
+  {
+    id: 'wagyu-cod-robatayaki',
+    name: 'Teriyaki Glazed Trio & Skewers',
+    japaneseName: '照り焼き盛り',
+    category: 'Robatayaki & Grill',
+    description:
+      'Charcoal-grilled skewers and signature sweet-savory caramelized teriyaki glaze with your choice of chicken, fish, or jumbo shrimp.',
+    price: 28000,
+    image: '/src/assets/images/dish_robatayaki_skewers_1797958081016.jpg',
+    dietary: ['Signature'],
+    allergens: ['Fish', 'Crustaceans', 'Soy', 'Sesame'],
+    spiceLevel: 0,
+    servingNote: 'Chicken ₦26,000 · Fish ₦26,800 · Shrimp ₦28,000',
+    pairing: 'Japanese Single Malt Highball',
+  },
+  {
+    id: 'teppanyaki-beef-tenderloin',
+    name: 'Bao Bun & Teppanyaki Beef',
+    japaneseName: '鉄板牛フィレ',
+    category: 'Robatayaki & Grill',
+    description:
+      'Steamed pillowy bao buns paired with seared tenderloin medallions glazed in cracked black pepper tare, charred scallions, and crispy garlic.',
+    price: 32500,
+    image: '/src/assets/images/dish_bao_teppanyaki_1797968117076.jpg',
+    dietary: ['Signature', 'Shellfish-Free', 'Spicy'],
+    allergens: ['Soy', 'Gluten'],
+    spiceLevel: 1,
+    servingNote: 'Sharing plate · Served medium-rare',
+    pairing: 'Aged Plum Wine',
+  },
+
+  // Soups & Salads
+  {
+    id: 'shogun-crab-salad',
+    name: 'Sweet & Sour Chicken Bowl',
+    japaneseName: '酢鶏',
+    category: 'Soups & Salads',
+    description:
+      'Golden crisp chicken breast glazed in house tangy-sweet reduction with bell peppers, pineapple chunks, and toasted sesame.',
+    price: 17400,
+    image: '/src/assets/images/dish_sweet_sour_chicken_1797968118316.jpg',
+    dietary: ['Shellfish-Free'],
+    allergens: ['Gluten', 'Soy', 'Sesame'],
+    spiceLevel: 0,
+    servingNote: 'House classic · Pair with Veg Fried Rice (₦9,600)',
+    pairing: 'Chilled Green Tea',
+  },
+  {
+    id: 'chicken-corn-soup',
+    name: 'Velvet Chicken Corn Soup',
+    japaneseName: '中華スープ',
+    category: 'Soups & Salads',
+    description:
+      'Silky slow-simmered sweet corn broth folded with shredded chicken breast, delicate egg ribbons, and white pepper warmth.',
+    price: 10300,
+    image: '/src/assets/images/dish_chicken_corn_soup_1797968118962.jpg',
+    dietary: ['Shellfish-Free'],
+    allergens: ['Egg', 'Soy'],
+    spiceLevel: 0,
+    servingNote: 'Classic Corn Soup (₦7,600)',
+    pairing: 'Served piping hot before mains',
+  },
+  {
+    id: 'miso-soup',
+    name: 'Banana Spring Rolls & Fried Ice Cream',
+    japaneseName: 'デザート',
+    category: 'Soups & Salads',
+    description:
+      'Crisp golden cinnamon-banana pastry rolls alongside our signature flash-fried vanilla ice cream drizzled with warm caramel.',
+    price: 15900,
+    image: '/src/assets/images/dish_banana_spring_rolls_1797968118654.jpg',
+    dietary: ['Signature', 'Vegetarian', 'Shellfish-Free'],
+    allergens: ['Gluten', 'Dairy', 'Egg'],
+    spiceLevel: 0,
+    servingNote: 'Signature Abuja dessert favorite',
+    pairing: 'Warm Honjozo Sake or Espresso',
+  },
+
+  // Cocktails & Sake
+  {
+    id: 'passionfruit-daiquiri',
+    name: 'Mango Daiquiri & Passion Fruit Mojito',
+    japaneseName: 'カクテル',
+    category: 'Cocktails & Sake',
+    description:
+      'Signature house cocktails and mocktails crafted with ripe tropical mango, bright passion fruit, fresh mint, and pressed lime over crystal ice.',
+    price: 12500,
+    image: '/src/assets/images/cocktail_passionfruit_sake_1797958080804.jpg',
+    dietary: ['Signature', 'Vegetarian', 'Shellfish-Free'],
+    allergens: [],
+    spiceLevel: 0,
+    servingNote: 'Available alcoholic or zero-proof mocktail',
+    pairing: 'Pairs with Dynamite Shrimps & Crispy Crab',
+  },
+  {
+    id: 'smoked-yuzu-mocktail',
+    name: 'Smoked Yuzu & Ginger Spritz',
+    japaneseName: '柚子モクテル',
+    category: 'Cocktails & Sake',
+    description:
+      'Zero-proof blend of pressed Japanese yuzu, fiery cold-pressed ginger syrup, cardamom mist, and sparkling spring water.',
+    price: 9500,
+    image: '/src/assets/images/dish_yuzu_ginger_spritz_1797968120346.jpg',
+    dietary: ['Vegetarian', 'Shellfish-Free'],
+    allergens: [],
+    spiceLevel: 1,
+    servingNote: 'Non-alcoholic house craft',
+    pairing: 'Pairs with Mongolian Beef & Wok Noodles',
+  },
+  {
+    id: 'warm-honjozo-sake',
+    name: 'Traditional Hot Sake Pour',
+    japaneseName: '熱燗',
+    category: 'Cocktails & Sake',
+    description:
+      'Smooth, gently warmed Honjozo sake presented in matte black stoneware tokkuri with two matching ochoko tasting cups.',
+    price: 22000,
+    image: '/src/assets/images/dish_hot_sake_pour_1797968120396.jpg',
+    dietary: ['Vegetarian', 'Shellfish-Free'],
+    allergens: [],
+    spiceLevel: 0,
+    servingNote: '250ml ceramic carafe',
+    pairing: 'Pairs with Teriyaki Skewers & Omakase Board',
+  },
+];
+
+export const SEED_QUEUE_ENTRIES: QueueEntry[] = [
+  {
+    id: 'seed-q-101',
+    ticketCode: 'Q-101',
+    displayName: 'Zainab M.',
+    partySize: 2,
+    seatingZone: 'omakase',
+    estimatedWaitMinutes: 10,
+    status: 'notified',
+    createdAtMs: Date.now() - 1000 * 60 * 18,
+    source: 'seed',
+  },
+  {
+    id: 'seed-q-102',
+    ticketCode: 'Q-102',
+    displayName: 'Chinedu O.',
+    partySize: 4,
+    seatingZone: 'main',
+    estimatedWaitMinutes: 18,
+    status: 'waiting',
+    createdAtMs: Date.now() - 1000 * 60 * 11,
+    source: 'seed',
+  },
+  {
+    id: 'seed-q-103',
+    ticketCode: 'Q-103',
+    displayName: 'Amina B.',
+    partySize: 2,
+    seatingZone: 'lounge',
+    estimatedWaitMinutes: 12,
+    status: 'waiting',
+    createdAtMs: Date.now() - 1000 * 60 * 5,
+    source: 'seed',
+  },
+];
+
+export const SEED_REVIEWS: ReviewRecord[] = [
+  {
+    id: 'seed-r-1',
+    authorName: 'Amina Bello',
+    rating: 5,
+    dishTried: 'Dynamite Shrimps & Crispy Crab',
+    visitType: 'Dinner',
+    comment:
+      'One of our favorite spots on Lake Chad Crescent in Maitama. The ambiance is cozy and upscale, the dynamite shrimps never miss, and the Mango Daiquiri paired with sushi makes every evening feel special.',
+    createdAtMs: Date.now() - 1000 * 60 * 60 * 24 * 6,
+    dateLabel: '6 days ago',
+    source: 'seed',
+  },
+  {
+    id: 'seed-r-2',
+    authorName: 'Tunde Adeyemi',
+    rating: 5,
+    dishTried: 'Shogan Chef Omakase Board',
+    visitType: 'Dinner',
+    comment:
+      'Booked a Friday evening table and loved the outdoor lighting and attentive service. The sushi rolls were impeccably fresh and the fried ice cream at the end was the highlight of the night.',
+    createdAtMs: Date.now() - 1000 * 60 * 60 * 24 * 14,
+    dateLabel: '2 weeks ago',
+    source: 'seed',
+  },
+  {
+    id: 'seed-r-3',
+    authorName: 'Ngozi Okonkwo',
+    rating: 4,
+    dishTried: 'Teriyaki Glazed Trio & Skewers',
+    visitType: 'Drinks & Lounge',
+    comment:
+      'Generous portions for the price range in Maitama and a great Passion Fruit Mojito. The teriyaki chicken and shrimp fried rice came out piping hot. Worth reserving ahead on weekends.',
+    createdAtMs: Date.now() - 1000 * 60 * 60 * 24 * 23,
+    dateLabel: '3 weeks ago',
+    source: 'seed',
+  },
+  {
+    id: 'seed-r-4',
+    authorName: 'Ibrahim Danjuma',
+    rating: 5,
+    dishTried: 'Bao Bun & Teppanyaki Beef',
+    visitType: 'Private Event',
+    comment:
+      'Hosted a team dinner near Transcorp Hilton on the Lake Chad Crescent terrace. Pacing from chicken corn soup to bao buns and wok noodles was smooth, and parking was effortless.',
+    createdAtMs: Date.now() - 1000 * 60 * 60 * 24 * 31,
+    dateLabel: '1 month ago',
+    source: 'seed',
+  },
+];
+
+export const OCCASION_OPTIONS = [
+  'None',
+  'Date Night',
+  'Birthday',
+  'Anniversary',
+  'Business Dinner',
+  'Celebration',
+];

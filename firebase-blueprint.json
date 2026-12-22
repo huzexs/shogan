@@ -1,0 +1,398 @@
+{
+  "entities": {
+    "Reservation": {
+      "title": "Reservation",
+      "description": "A table reservation request or confirmed booking at Shogun Restaurant.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID creating the booking.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "confirmationCode": {
+          "type": "string",
+          "description": "Unique booking confirmation code.",
+          "maxLength": 16,
+          "pattern": "^SHG-[A-Z0-9]{6}$"
+        },
+        "guestName": {
+          "type": "string",
+          "description": "Full name of the guest holding the reservation.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "guestEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Contact email address for booking confirmations.",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "guestPhone": {
+          "type": "string",
+          "description": "Contact telephone number.",
+          "minLength": 6,
+          "maxLength": 30
+        },
+        "date": {
+          "type": "string",
+          "description": "Requested dining date in YYYY-MM-DD format.",
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "timeSlot": {
+          "type": "string",
+          "description": "Selected service seating time (e.g., 19:30).",
+          "maxLength": 10,
+          "pattern": "^\\d{2}:\\d{2}$"
+        },
+        "partySize": {
+          "type": "integer",
+          "description": "Number of guests seated (1 to 12)."
+        },
+        "seatingZone": {
+          "type": "string",
+          "description": "Preferred dining room zone.",
+          "enum": ["main", "omakase", "lounge", "terrace"]
+        },
+        "occasion": {
+          "type": "string",
+          "description": "Optional special occasion label.",
+          "maxLength": 40
+        },
+        "dietaryNotes": {
+          "type": "string",
+          "description": "Allergies or seating requests.",
+          "maxLength": 300
+        },
+        "status": {
+          "type": "string",
+          "description": "Lifecycle status of the reservation.",
+          "enum": ["confirmed", "seated", "completed", "cancelled"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "confirmationCode",
+        "guestName",
+        "guestEmail",
+        "guestPhone",
+        "date",
+        "timeSlot",
+        "partySize",
+        "seatingZone",
+        "occasion",
+        "dietaryNotes",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "An online pickup, dine-in pre-order, or concierge delivery order.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "orderCode": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^ORD-[A-Z0-9]{6}$"
+        },
+        "orderType": {
+          "type": "string",
+          "enum": ["pickup", "dine-in", "delivery"]
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "customerPhone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 30
+        },
+        "deliveryAddress": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "scheduledTime": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 30
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "itemsSummary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800
+        },
+        "itemCount": {
+          "type": "integer"
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "serviceFee": {
+          "type": "number"
+        },
+        "total": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["received", "preparing", "ready", "completed", "cancelled"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "orderCode",
+        "orderType",
+        "customerName",
+        "customerPhone",
+        "deliveryAddress",
+        "scheduledTime",
+        "notes",
+        "itemsSummary",
+        "itemCount",
+        "subtotal",
+        "serviceFee",
+        "total",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderLineItem": {
+      "title": "OrderLineItem",
+      "description": "Individual dish line item stored in an order's subcollection.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "menuItemId": {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "unitPrice": {
+          "type": "number"
+        },
+        "quantity": {
+          "type": "integer"
+        },
+        "specialInstructions": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "required": ["orderId", "menuItemId", "name", "unitPrice", "quantity", "specialInstructions"]
+    },
+    "QueuePublic": {
+      "title": "QueuePublic",
+      "description": "Non-PII live walk-in waitlist entry visible on the lobby queue board.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ticketCode": {
+          "type": "string",
+          "maxLength": 12,
+          "pattern": "^Q-[0-9]{3,4}$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "partySize": {
+          "type": "integer"
+        },
+        "seatingZone": {
+          "type": "string",
+          "enum": ["main", "omakase", "lounge", "terrace"]
+        },
+        "estimatedWaitMinutes": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["waiting", "notified", "seated", "cancelled"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "ticketCode",
+        "displayName",
+        "partySize",
+        "seatingZone",
+        "estimatedWaitMinutes",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "QueuePrivate": {
+      "title": "QueuePrivate",
+      "description": "PII-isolated contact record paired with a live queue ticket.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "guestName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "guestPhone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 30
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "guestName", "guestPhone", "notes", "createdAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Public customer dining review.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "rating": {
+          "type": "integer"
+        },
+        "dishTried": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "visitType": {
+          "type": "string",
+          "enum": ["Dinner", "Lunch", "Drinks & Lounge", "Takeaway", "Private Event"]
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "authorName", "rating", "dishTried", "visitType", "comment", "createdAt"]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Restaurant host/admin membership marker keyed by UID.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["host", "admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/reservations/{reservationId}": {
+      "schema": { "$ref": "#/entities/Reservation" },
+      "description": "Private guest table bookings; readable only by owner or restaurant host admin."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Private online pickup, dine-in pre-order, and delivery orders."
+    },
+    "/orders/{orderId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/OrderLineItem" },
+      "description": "Individual ordered dishes linked via Master Gate to parent order."
+    },
+    "/queuePublic/{ticketId}": {
+      "schema": { "$ref": "#/entities/QueuePublic" },
+      "description": "Anonymized live waitlist queue entries with no PII."
+    },
+    "/queuePrivate/{ticketId}": {
+      "schema": { "$ref": "#/entities/QueuePrivate" },
+      "description": "PII-isolated guest name and phone linked to a queue ticket."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Publicly readable customer reviews written by verified signed-in guests."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Trusted host/admin role lookup documents (read-only from clients)."
+    }
+  }
+}
